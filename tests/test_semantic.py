@@ -147,3 +147,12 @@ def test_missing_model_uses_available_groq_model(monkeypatch):
     monkeypatch.setattr(semantic, "build_opener", lambda *_: Opener())
     assert semantic.summarize(ITEMS)["mode"] == "ai"
     assert calls == ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]
+
+
+def test_drop_only_unverified_supplementary_claims(monkeypatch):
+    reply = response()
+    reply["risks"] = [{"text":"Wrong fee of 12345", "refs":[2]}]
+    mock_provider(monkeypatch, reply)
+    result = semantic.summarize(ITEMS)
+    assert result["mode"] == "ai" and not result["risks"]
+    assert result["actions"] and "omitted" in result["notice"]

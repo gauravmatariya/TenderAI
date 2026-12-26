@@ -112,7 +112,9 @@ def _groq(key, rows, language, question):
     task = question or (
         "Prepare a bid review brief from these findings. Summarize the changed deadlines, "
         "added documents and key requirements actually present. Identify risks and practical "
-        "next steps with citations. Omit missing fields. Answer in " + language + "."
+        "next steps with citations. Omit missing fields. Use one short qualitative summary "
+        "sentence with no numbers. Keep exact figures in the cited source, not prose. "
+        "Give at most two risks and two actions. Answer in " + language + "."
     )
     context = {"language": language, "question": task, "findings": list(rows.values())}
     gateway = not _groq_key()
@@ -200,15 +202,28 @@ def summarize(items: list[dict], language: str = "en", question: str = "", oidc:
             if hi and not re.search(r"[\u0900-\u0963]", summary["text"]):
                 raise ValueError("Missing Hindi answer")
             sections = {}
+            omitted = False
             for name in ("risks", "actions"):
                 if not isinstance(raw[name], list):
                     raise ValueError("Missing list")
-                sections[name] = [_check(point, rows) for point in raw[name][:4]]
+                sections[name] = []
+                for point in raw[name][:4]:
+                    try:
+                        checked = _check(point, rows)
+                    except (ValueError, TypeError, KeyError):
+                        omitted = True
+                        continue
+                    sections[name].append(checked)
+            if omitted:
+                result["notice"] += (" कुछ सुझाव सत्यापित नहीं हुए।" if hi else
+                                     " Some points were omitted because they failed evidence checks.")
             return {**result, **sections, "summary": summary["text"],
                     "summaryRefs": summary["refs"], "mode": "ai"}
         except (OSError, HTTPException, ValueError, LookupError, TypeError, AttributeError, RecursionError) as exc:
             # Provider responses may contain credentials or evidence. Never echo them.
-            print("analysis unavailable", type(exc).__name__, getattr(exc, "code", None))
+            print("analysis unavailable", type(exc).__name__, getattr(exc, "code", None),
+                  str(exc) if type(exc) is ValueError and str(exc) in
+                  ("Unsupported figure","Invalid claim","Missing Hindi answer","Missing list") else "")
     elif os.getenv("VERCEL"):
         print("analysis unavailable: provider unconfigured")
     result["notice"] = (("एआई उपलब्ध नहीं है। स्थानीय मिलान दिखाए गए हैं। " if hi else
