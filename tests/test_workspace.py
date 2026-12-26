@@ -84,3 +84,10 @@ def test_hindi_and_consent():
     answer=call(a,"ai",items=items,names=["one","two"],language="hi",consent=True)
     assert answer["mode"]=="local"
     assert "अंश" in answer["notice"]
+
+
+def test_hindi_scanned_fee_preserves_ambiguous_currency():
+    row = analyze([{"pages":["धरोहर राशि; र २,४०,०००"]}])["items"][0]
+    assert row["value"] == "२,४०,०००"
+    assert row["status"] == "Review"
+    assert row["text"] == "धरोहर राशि; र २,४०,०००"

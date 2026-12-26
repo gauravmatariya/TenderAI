@@ -189,7 +189,7 @@ def fragments(page):
         if is_index and index_row.match(raw):
             continue
         line = " ".join(raw.split())
-        for sentence in re.split(r"(?<=[;।])\s+|(?<=[a-z]\.)\s+(?=[A-Z][a-z]{2,} )", line):
+        for sentence in re.split(r"(?<=।)\s+|(?<=;)\s+(?!(?:र\s*|₹\s*|रु\.?\s*|Rs\.?\s*|INR\s*)?\d)|(?<=[a-z]\.)\s+(?=[A-Z][a-z]{2,} )", line):
             for start in range(0, len(sentence), 700):
                 lines.extend(cells(sentence[start:start+700]))
     i = 0
@@ -277,6 +277,8 @@ def fact(category, title, text):
     matcher = DATE if calendar else MONEY if category == "Fees" or title == "Turnover requirement" else PERIOD
     values = matcher.findall(text)
     if matcher == MONEY and not values and not DATE.search(text):
+        if re.search(r"(?:^|\s)र\s*\d", text):
+            review = True  # OCR may misread the rupee sign as a letter.
         values = re.findall(r"\b\d[\d,]{3,}(?:\.\d+)?\b", text)
     if calendar or category == "Fees":
         if not values:
