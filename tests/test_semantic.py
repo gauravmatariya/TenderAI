@@ -16,6 +16,7 @@ ITEMS = [
 
 @pytest.fixture(autouse=True)
 def offline(monkeypatch):
+    monkeypatch.delenv("Groq_API_Keys", raising=False)
     monkeypatch.setenv("GROQ_API_KEY", "")
     monkeypatch.setattr(semantic, "build_opener", lambda *_: pytest.fail("Unexpected request"))
 
@@ -106,3 +107,21 @@ def test_invalid_inputs():
         semantic.summarize(ITEMS, "en", "q" * 501)
     with pytest.raises(ValueError):
         semantic.summarize(ITEMS, "de")
+
+
+def test_production_alias_targets_groq(monkeypatch):
+    monkeypatch.setenv("Groq_API_Keys", "alias-placeholder")
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setenv("AI_GATEWAY_API_KEY", "another-placeholder")
+
+    class Opener:
+        def open(self, request, timeout):
+            assert request.full_url == semantic.ENDPOINT
+            assert request.get_header("Authorization") == "Bearer alias-placeholder"
+            payload = {"choices": [{"message": {"content": json.dumps(response())}}]}
+            return io.BytesIO(json.dumps(payload).encode())
+
+    monkeypatch.setattr(semantic, "build_opener", lambda *_: Opener())
+    assert semantic.summarize(ITEMS)["mode"] == "ai"
+    monkeypatch.setenv("GROQ_API_KEY", "canonical")
+    assert semantic._groq_key() == "canonical"

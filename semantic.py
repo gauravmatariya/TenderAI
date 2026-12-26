@@ -102,9 +102,14 @@ class _NoRedirect(HTTPRedirectHandler):
         return None
 
 
+def _groq_key():
+    """Support the original Vercel variable alongside the conventional name."""
+    return os.getenv("GROQ_API_KEY", "").strip() or os.getenv("Groq_API_Keys", "").strip()
+
+
 def _groq(key, rows, language, question):
     context = {"language": language, "question": question, "findings": list(rows.values())}
-    gateway = not os.getenv("GROQ_API_KEY", "").strip()
+    gateway = not _groq_key()
     request = Request(
         "https://ai-gateway.vercel.sh/v1/chat/completions" if gateway else ENDPOINT,
         data=json.dumps({
@@ -155,7 +160,7 @@ def summarize(items: list[dict], language: str = "en", question: str = "", oidc:
               "mode": "local", "notice": scope}
     if not rows:
         return result
-    key = os.getenv("GROQ_API_KEY", "").strip()
+    key = _groq_key()
     if not key and os.getenv("VERCEL"):
         key = os.getenv("AI_GATEWAY_API_KEY", "").strip() or oidc or os.getenv("VERCEL_OIDC_TOKEN", "")
     if key:

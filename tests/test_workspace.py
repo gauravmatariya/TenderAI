@@ -6,7 +6,7 @@ from engine import analyze
 
 @pytest.fixture(autouse=True)
 def local(tmp_path,monkeypatch):
-    for key in ("GROQ_API_KEY","VERCEL","BLOB_READ_WRITE_TOKEN","DATABASE_URL"):
+    for key in ("GROQ_API_KEY","Groq_API_Keys","VERCEL","BLOB_READ_WRITE_TOKEN","DATABASE_URL"):
         monkeypatch.delenv(key,raising=False)
     monkeypatch.setenv("TENDERAI_DB",str(tmp_path/"reviews.db"))
 
