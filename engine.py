@@ -20,7 +20,7 @@ MONTH = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(
 DATE = rx(
     rf"\b(?:\d{{4}}[-/.]\d{{1,2}}[-/.]\d{{1,2}}|\d{{1,2}}[-/.]\d{{1,2}}[-/.](?:\d{{4}}|\d{{2}})"
     rf"|\d{{1,2}}(?:st|nd|rd|th)?[ ./-]+{MONTH}[ ,./-]+\d{{4}}|{MONTH} \d{{1,2}},? \d{{4}})\b"
-    r"(?:[ ,|]*(?:at |by |up to |till )?\d{1,2}[:.]\d{2}(?::\d{2})?(?: ?(?:a\.?m|p\.?m|hrs?|hours?))?(?: IST)?)?"
+    r"(?:[ ,|]*(?:at |by |up to |till |@\s*)?\d{1,2}[:.]\d{2}(?::\d{2})?(?: ?(?:a\.?m|p\.?m|hrs?|hours?))?(?: IST)?)?"
 )
 MONEY = rx(
     r"(?:(?:₹|INR\b|Rs\.?|rupees)\s*[:=-]?\s*\d(?:[\d,]*\d)?(?:\.\d+)?"
@@ -46,6 +46,8 @@ RULES = [
     ("Dates", "Bid opening", r"(?:(?:technical )?bids?|tenders?) (?:shall be |will be |to be )?open(?:ing|ed)|opening of (?:the )?(?:technical )?(?:bids?|tenders?)|opening date"),
     ("Dates", "Submission starts", r"(?:submission|bid) (?:start|commencement)|submission (?:begins|starts|from)|start date.{0,30}submission"),
     ("Dates", "Download window", r"(?:sale|download).{0,24}(?:date|ends?|starts?|from|until)"),
+    ("Dates", "EMD hard copy deadline", r"^(?=.*\b(?:emd|earnest money)\b)(?=.*hard[ -]?cop(?:y|ies))(?=.*(?:due date|last date|deadline|submit.{0,25} by))"),
+    ("Dates", "Hard copy deadline", r"^(?=.*hard[ -]?cop(?:y|ies))(?=.*(?:due date|last date|deadline|submit.{0,25} by))"),
     ("Dates", "Submission deadline", r"(?:bid|tender|offer|proposal|submission|closing) (?:submission )?(?:last |closing |due |end )?(?:date|deadline|closes?|ends?|due|by\b|before|till)|(?:last|closing|due|end) date|submission deadline|deadline for|(?:submitted|received|uploaded|submit|submission|receipt of bids?).{0,32}(?:before|latest by|until|by\b|up ?to|no later than|till)|\bdeadline\b|(?:bid|submission) (?:closing|extended|submission (?:extended|on))|last (?:time|day) for"),
     ("Dates", "Delivery or completion", r"(?:completion|delivery|execution|implementation) (?:time|period|schedule|date|within)|(?:period|time) (?:of|for) (?:delivery|completion|execution)|(?:complete[d]?|deliver(?:ed)?) within"),
     ("Fees", "Performance security", r"performance (?:bank )?(?:guarantee|security|deposit)|\bpbg\b"),

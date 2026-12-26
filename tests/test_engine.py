@@ -114,3 +114,14 @@ def test_clarification_window_has_two_distinct_dates():
     early, late = rows("Clarification Start Date 15-Jul-2027 10:00 AM   Clarification End Date 18-Jul-2027 11:00 AM")
     assert early["title"] == "Clarification starts"
     assert late["title"] == "Clarification deadline"
+
+
+def test_hardcopy_emd_date_is_separate_from_bid_deadline():
+    from engine import analyze
+    original = {"pages": ["Bid submission deadline: 29.12.2026"]}
+    amendment = {"pages": ["Due date for EMD hardcopy submission is 31.12.2026 @ 15.30Hrs"]}
+    items = analyze([original, amendment])["items"]
+    assert [(x["title"], x["value"]) for x in items] == [
+        ("Submission deadline", "29.12.2026"),
+        ("EMD hard copy deadline", "31.12.2026 @ 15.30Hrs"),
+    ]
