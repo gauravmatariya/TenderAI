@@ -1,4 +1,4 @@
-import {renderReview} from './review.js'
+import {openReview} from './account.js'
 
 const $ = s => document.querySelector(s)
 const primary = $('#primary'), extras = $('#more'), run = $('#run')
@@ -100,12 +100,7 @@ async function analyze(example){
     const result=await res.json().catch(()=>null)
     if(!res.ok||!result?.items)throw Error(result?.detail||'Analysis unavailable. Try fewer pages or retry shortly.')
     notify()
-    review.hidden=false
-    renderReview(review,result,files,()=>{
-      review.hidden=true; review.replaceChildren(); start.hidden=false
-      window.scrollTo(0,0); $('#base').focus({preventScroll:true})
-    })
-    start.hidden=true
+    openReview(result,files)
     window.scrollTo(0,0)
   }catch(error){
     notify(error.name==='TimeoutError'?'Request timed out. Try a smaller PDF.':error.message||'Could not process these documents.',true)

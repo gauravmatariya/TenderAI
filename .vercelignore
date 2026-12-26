@@ -10,3 +10,4 @@ public/
 node_modules/
 README.md
 static/vendor/
+*.db*

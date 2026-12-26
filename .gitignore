@@ -13,3 +13,4 @@ node_modules/
 !static/amendment.pdf
 static/vendor/
 .vercel
+*.db*

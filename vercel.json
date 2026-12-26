@@ -6,6 +6,10 @@
     "api/analyze.py": {
       "maxDuration": 60,
       "excludeFiles": "{static/**,public/**}"
+    },
+    "api/workspace.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{static/**,public/**}"
     }
   },
   "headers": [

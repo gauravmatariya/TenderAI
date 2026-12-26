@@ -124,3 +124,48 @@
   .rv-evidence blockquote, .rv-warning ul { max-height: none; overflow: visible }
   .rv-warning::details-content { content-visibility: visible }
 }
+.rv .rv-feedback:not(:empty) { margin: -12px 0 16px; color: var(--accent); font-weight: 600; text-align: right }
+.rv-ai { margin: 0 0 16px; border: 1px solid #dcd9fc; border-radius: 13px; background: #fff; overflow: clip }
+.rv-ai summary { display: flex; align-items: center; gap: 9px; background: linear-gradient(100deg,#efeeff,#f9f9ff); color: #36329b; padding: 16px 19px; cursor: pointer; font-weight: 700; list-style: none }
+.rv-ai summary::-webkit-details-marker { display: none }
+.rv-ai summary span { color: var(--muted); font-weight: 500; font-size: 12px }
+.rv-ai summary::after { margin-left: auto; content: ""; border: solid currentColor; border-width: 0 2px 2px 0; height: 7px; width: 7px; transform: rotate(45deg); flex: none }
+.rv-ai[open] summary::after { transform: rotate(225deg) }
+.rv-ai form, .rv-answer:not(:empty) { padding: 18px 20px }
+.rv-ai form p { font-size: 13px; color: var(--muted) }
+.rv-prompt { display: flex; margin: 13px 0; gap: 9px }
+.rv-prompt :is(input,select) { min-width: 0; padding: 10px 13px }
+.rv-prompt input { flex: 1 }
+.rv-prompt select { cursor: pointer }
+.rv-ai label { font-size: 13px; color: #354364; display: flex; align-items: flex-start; gap: 9px }
+.rv-ai input[type=checkbox] { width: 17px; height: 17px; accent-color: var(--accent); margin-top: 1px; flex-shrink: 0 }
+.rv-ai .rv-ai-msg:not(:empty) { color: #483ad7; margin-top: 12px }
+.rv-answer:not(:empty) { border-top: 1px solid var(--line); line-height: 1.7 }
+.rv-answer strong { color: var(--accent) }
+.rv-answer p { white-space: pre-wrap; margin: 6px 0 12px }
+.rv-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%),1fr)); gap: 16px }
+.rv-columns section { background: #f7f8fc; border-radius: 9px; padding: 14px 18px }
+.rv-answer h3, .rv-thread h3 { margin: 0; font-size: 14px }
+.rv-answer ul { padding-left: 17px; margin: 6px 0 0 }
+.rv-answer li + li { margin-top: 8px }
+.rv-answer button { color: #453acc; font-size: 12px; font-weight: 600; padding: 2px 7px; margin-right: 5px }
+.rv-answer button:hover { background: #eeeefe }
+.rv-answer svg { width: 12px; height: 12px }
+.rv-answer small { color: var(--muted); display: block; margin-top: 10px }
+.rv-thread, .rv .rv-invite { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 17px }
+.rv .rv-invite, .rv-thread time, .rv-thread span { font-size: 12px; color: var(--muted) }
+.rv-thread > div { background: #f8f9fc; margin-top: 11px; border-radius: 9px; padding: 12px; font-size: 13px }
+.rv-thread time { margin-left: 8px }
+.rv-thread p { white-space: pre-wrap; margin-top: 5px }
+.rv-thread textarea { padding: 11px; min-height: 65px; resize: vertical; width: 100%; margin-top: 12px }
+@media (max-width:740px) {
+  .rv-ai summary, .rv-ai form, .rv-answer:not(:empty) { padding: 14px }
+  .rv-ai summary span { display: none }
+  .rv-prompt { flex-wrap: wrap }
+  .rv-prompt input { flex: 1 0 100%; order: -1 }
+  .rv-prompt select, .rv-prompt input, .rv-thread textarea { font-size: 16px }
+  .rv-prompt .rv-actions { flex: 1 }
+  .rv-prompt button { width: 100% }
+  .rv .rv-feedback:not(:empty) { text-align: left }
+}
+@media print { .rv-ai, .rv .rv-feedback { display: none } }

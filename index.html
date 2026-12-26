@@ -6,12 +6,12 @@
 <meta name="description" content="Review tender requirements and compare corrigenda side by side. Check source pages, flag changes and export your bid checklist.">
 <link rel="icon" href="/static/mark.svg">
 <link rel="preload" as="font" type="font/woff2" href="/static/vendor/jakarta.woff2" crossorigin>
-<link rel="stylesheet" href="/static/site.css"><link rel="stylesheet" href="/static/review.css">
+<link rel="stylesheet" href="/static/site.css"><link rel="stylesheet" href="/static/account.css"><link rel="stylesheet" href="/static/review.css">
 <script type="module" src="/static/app.js"></script>
 </head>
 <body>
 <header class="bar"><div class="wrap"><a class="brand" href="/"><img width="34" height="34" src="/static/mark.svg" alt="">Tender<span>AI</span></a><i></i><span class="crumb">Workspace</span>
-<button data-info="help"><svg><use href="#helpicon"/></svg>How it works</button><button data-info="privacy"><svg><use href="#lock"/></svg>Privacy</button></div></header>
+<button data-info="help"><svg><use href="#helpicon"/></svg>How it works</button><button data-info="privacy"><svg><use href="#lock"/></svg>Privacy</button><button id="account">Sign in</button></div></header>
 <main>
 <div id="start" class="wrap">
 <section class="intro">
@@ -30,9 +30,9 @@
 <input type="file" id="more" accept=".pdf,application/pdf" multiple hidden>
 <button class="drop" id="extras" aria-label="Add amendment PDFs"><span><svg><use href="#add"/></svg></span><strong>Add corrigenda or revisions</strong><small>Drop or <em>browse up to 5 PDFs</em></small></button><div class="files"></div></div>
 </div>
-<div class="options"><span>English PDFs · 20 MB per file · 360 pages total</span><label><input type="checkbox" id="ocr"> Use OCR for scans</label></div>
+<div class="options"><span>English & Hindi PDFs · 20 MB per file · 360 pages total</span><label><input type="checkbox" id="ocr"> Use OCR for scans</label></div>
 <div id="message" role="status" hidden></div>
-<div class="actions"><span><svg><use href="#lock"/></svg>No documents saved by the app</span>
+<div class="actions"><span><svg><use href="#lock"/></svg>Original PDFs are never stored</span>
 <button id="clear" hidden>Clear</button><button id="run">Analyze tender <svg><use href="#arrow"/></svg></button></div>
 </section>
 <div class="foot">Verify critical terms with the issuing authority before submitting a bid.</div>
@@ -40,10 +40,10 @@
 <div id="review" hidden></div>
 </main>
 <dialog><form method="dialog"><button aria-label="Close">×</button></form><article id="help" hidden><h2>How it works</h2>
-<h3>1. Choose your documents</h3><p>Start with the original English tender. Add up to five amendments in release order, oldest first. Use the arrows to reorder. Each PDF can have up to 300 pages.</p>
-<h3>2. Check the evidence</h3><p>TenderAI uses rules and text matching to find requirements and compare revisions. English OCR reads scanned pages when enabled. Tables, handwriting, unusual wording and images may lead to missing or incorrect findings.</p>
-<h3>3. Review and export</h3><p>Open source pages, add notes and flag uncertain terms. Export the checklist before leaving. Your work is held in this tab only.</p></article>
-<article id="privacy" hidden><h2>Document privacy</h2><p>The analysis service runs on Vercel. Small PDFs are sent to our Python service. For larger sets and OCR, your browser reads the PDFs and sends extracted text and filenames instead.</p><p>Our app processes requests in memory. It does not save documents or results to a database or send them to an external AI provider. Hosting logs can include request metadata.</p><p>Only upload documents you are authorised to process here. For confidential bids, use a private local installation. Keep downloaded review files secure.</p></article></dialog>
+<h3>1. Choose your documents</h3><p>Start with the original English or Hindi tender. Add up to five amendments in release order, oldest first. Use the arrows to reorder. Each PDF can have up to 300 pages.</p>
+<h3>2. Check the evidence</h3><p>TenderAI uses rules and text matching to find requirements and compare revisions. English and Hindi OCR reads scanned pages when enabled. Tables, handwriting, unusual wording and images may lead to missing or incorrect findings.</p>
+<h3>3. Review and export</h3><p>Open source pages, add notes and flag uncertain terms. Export the checklist before leaving. Sign in to save your review privately or to a team. Reopen from History for the latest comments.</p></article>
+<article id="privacy" hidden><h2>Document privacy</h2><p>The analysis service runs on Vercel. Small PDFs are sent to our Python service. For larger sets and OCR, your browser reads the PDFs and sends extracted text and filenames instead.</p><p>Our app processes requests in memory. Saving a review stores extracted text, source filenames, notes and comments in private storage. Your chosen team can read and edit shared reviews. Original PDFs are not saved. With your explicit approval, AI analysis sends selected evidence and questions to Groq or Vercel AI Gateway (Google). Hosting logs can include request metadata.</p><p>Only upload documents you are authorised to process here. For confidential bids, use a private local installation. Keep downloaded review files secure.</p></article></dialog>
 <svg class="defs" aria-hidden="true"><defs>
 <symbol id="doc" viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM13 2v7h7M8 13h8m-8 4h5"/></symbol>
 <symbol id="add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>

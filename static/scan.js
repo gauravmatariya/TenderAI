@@ -9,7 +9,7 @@ async function startWorker(){
     script.onerror=()=>reject(Error('OCR could not load. Check your connection.'))
     document.head.append(script)
   })
-  return window.Tesseract.createWorker('eng',1,{
+  return window.Tesseract.createWorker('eng+hin',1,{
     workerBlobURL:false,workerPath:base+'worker.min.js',langPath:base.slice(0,-1),corePath:base
   })
 }
@@ -37,7 +37,7 @@ export async function extract(files,scan,notify){
         if(pdf.numPages>300||count>360)throw Error('Limit of 300 pages per PDF and 360 per analysis. Split your documents.')
         const pages=[]
         for(let i=1;i<=pdf.numPages;i++){
-          notify((scan?'Recognizing English text':'Reading')+' · '+file.name+' · Page '+i+' of '+pdf.numPages)
+          notify((scan?'Recognizing English and Hindi':'Reading')+' · '+file.name+' · Page '+i+' of '+pdf.numPages)
           const page=await pdf.getPage(i)
           let text
           if(scan){

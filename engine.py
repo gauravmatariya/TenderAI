@@ -1,4 +1,4 @@
-"""Evidence-first extraction for English tender documents and ordered corrigenda.
+"""Evidence-first extraction for Hindi and English tenders and ordered corrigenda.
 
 The matching unit is a requirement, never a page number. Only a uniquely
 identified earlier fact may be replaced. Ambiguous alternatives stay visible.
@@ -16,25 +16,36 @@ def rx(pattern):
     return re.compile(pattern, re.I)
 
 
-MONTH = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
+HINDI_MONTHS = {
+    "जनवरी": 1, "फरवरी": 2, "फ़रवरी": 2, "फ़रवरी": 2, "मार्च": 3,
+    "अप्रैल": 4, "मई": 5, "जून": 6, "जुलाई": 7, "अगस्त": 8,
+    "सितंबर": 9, "सितम्बर": 9, "अक्टूबर": 10, "नवंबर": 11,
+    "नवम्बर": 11, "दिसंबर": 12, "दिसम्बर": 12,
+}
+HI_MONTH = rx("|".join(HINDI_MONTHS))
+MONTH = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|" + HI_MONTH.pattern + ")"
+DEVANAGARI = rx(r"[\u0900-\u097f]")
+DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 DATE = rx(
     rf"\b(?:\d{{4}}[-/.]\d{{1,2}}[-/.]\d{{1,2}}|\d{{1,2}}[-/.]\d{{1,2}}[-/.](?:\d{{4}}|\d{{2}})"
     rf"|\d{{1,2}}(?:st|nd|rd|th)?[ ./-]+{MONTH}[ ,./-]+\d{{4}}|{MONTH} \d{{1,2}},? \d{{4}})\b"
-    r"(?:[ ,|]*(?:at |by |up to |till |@\s*)?\d{1,2}[:.]\d{2}(?::\d{2})?(?: ?(?:a\.?m|p\.?m|hrs?|hours?))?(?: IST)?)?"
+    r"(?:[ ,|]*(?:at |by |up to |till |@\s*|को |समय[: ]+)?"
+    r"(?:(?:सुबह|प्रातः?|पूर्वाह्न|दोपहर|अपराह्न|शाम|सायं|सांय) )?"
+    r"\d{1,2}(?:[:.]\d{2}(?::\d{2})?|(?= बजे))(?: ?(?:a\.?m|p\.?m|hrs?|hours?|बजे))?(?: IST)?)?"
 )
+UNITS = r"(?:lakhs?|crores?|million|%|/-|INR|rupees|(?:लाख|करोड़|करोड़|करोड|हजार|हज़ार)(?: रुपये?)?|रुपये?|रुपए|रु\.?|प्रतिशत)"
 MONEY = rx(
-    r"(?:(?:₹|INR\b|Rs\.?|rupees)\s*[:=-]?\s*\d(?:[\d,]*\d)?(?:\.\d+)?"
-    r"|\b\d[\d,]*(?:\.\d+)?(?= ?(?:lakhs?|crores?|million|%|/-|INR|rupees)))"
-    r"(?: ?(?:lakhs?|crores?|million|%|/-|INR|rupees))?"
+    r"(?:(?:₹|INR\b|Rs\.?|rupees|रुपये|रुपए|रु[०.]?)\s*[:=-]?\s*\d(?:[\d,]*\d)?(?:\.\d+)?"
+    rf"|\b\d[\d,]*(?:\.\d+)?(?= ?{UNITS}))(?: ?{UNITS})?"
 )
-PERIOD = rx(r"\b\d+(?:\s*\([a-z ]+\))? (?:calendar |working |business |financial )?(?:years?|months?|days?|weeks?|yrs?)\b")
-OLD_NEW = rx(r"\b(?:extended (?:up )?to|revised to|changed to|replaced (?:with|by)|read as|amended to|rescheduled to)\b|→|->")
-REVIEW = rx(r"\b(?:except|unless|exempt\w*|if applicable|whichever|subject to|conditional|as applicable|waiv\w*|withdrawn|deleted|cancelled|removed|not required|to be notified|tbd)\b")
-REVISION = rx(r"\b(?:amend\w*|extend\w*|revis\w*|replac\w*|instead of|read as|changed|rescheduled)\b")
-UNCHANGED = rx(r"\b(?:remain[s]? unchanged|no change|as per original|unchanged)\b")
-MANDATORY = rx(r"\b(?:shall|must|required|mandatory|compulsory|submit|upload|furnish|enclose|attach)\b")
+PERIOD = rx(r"\b\d+(?:\s*\([a-z \u0900-\u097f]+\))? (?:calendar |working |business |financial |कार्य |वित्तीय )?(?:(?:years?|months?|days?|weeks?|yrs?)\b|वर्षों?|वर्ष|दिनों|दिन|महीने|माह|सप्ताह|दिवस)")
+OLD_NEW = rx(r"\b(?:extended (?:up )?to|revised to|changed to|replaced (?:with|by)|read as|amended to|rescheduled to)\b|→|->|के (?:स्थान|बदले) पर|की जगह|की बजाय|बढ़ाकर|बढ़ाकर|बदलकर|संशोधित कर|घटाकर")
+REVIEW = rx(r"\b(?:except|unless|exempt\w*|if applicable|whichever|subject to|conditional|as applicable|waiv\w*|withdrawn|deleted|cancelled|removed|not required|to be notified|tbd)\b|छूट|यदि |माफ|रद्द|निरस्त|वापस ल|हटा(?:या|ई)|आवश्यक नहीं|लागू नहीं|के अधीन|सशर्त|शर्त पर")
+REVISION = rx(r"\b(?:amend\w*|extend\w*|revis\w*|replac\w*|instead of|read as|changed|rescheduled)\b|संशोध|बढ़ा|बढ़ा|विस्तारित|परिवर्त|बदलकर|के स्थान पर|शुद्धिपत्र")
+UNCHANGED = rx(r"\b(?:remain[s]? unchanged|no change|as per original|unchanged)\b|अपरिवर्तित|यथावत|बदलाव नहीं")
+MANDATORY = rx(r"\b(?:shall|must|required|mandatory|compulsory|submit|upload|furnish|enclose|attach)\b|अनिवार्य|आवश्यक|संलग्न|प्रस्तुत|अपलोड")
 PREFIX = rx(r"^(?:(?:clause|section|sl\.? no\.?)\s*)?(?:[\[(]?\d+(?:\.\d+)*[.)\]:-]?|[a-z][.)]|[•●▪*])\s+")
-CLAUSE = rx(r"\b(?:clause|section|para(?:graph)?)\s*(?:no\.?\s*)?(\d+(?:\.\d+)*[a-z]?)\b")
+CLAUSE = rx(r"\b(?:clause|section|para(?:graph)?|खंड|धारा|अनुच्छेद)\s*(?:(?:no\.?|संख्या|सं\.)\s*)?(\d+(?:\.\d+)*[a-z]?)\b")
 
 # Specific fields precede broader matches (opening and submission are distinct).
 RULES = [
@@ -73,10 +84,45 @@ RULES = [
     ("Other", "Bid condition", r"\b(?:mandatory|compulsory|must)\b"),
 ]
 PATTERNS = [(category, title, rx(pattern)) for category, title, pattern in RULES]
+# Shared English identifiers let a Hindi amendment match an English tender.
+# Match Devanagari text directly because vowel signs are not Python word characters.
+HINDI_RULES = [
+    ("Dates", "Pre-bid meeting", r"प्री[ -]?(?:बिड|बोली)|(?:बोली|निविदा)[ -]?पूर्व (?:बैठक|सम्मेलन)"),
+    ("Dates", "Bid validity", r"(?:बोली|निविदा|प्रस्ताव|बिड).{0,12}वैधता|वैधता अवधि"),
+    ("Dates", "Clarification deadline", r"स्पष्टीकरण.{0,28}(?:अंतिम|अन्तिम|तिथि|दिनांक)"),
+    ("Dates", "Financial bid opening", r"(?:वित्तीय|वित्‍तीय|मूल्य|financial).{0,32}(?:खोल|खुल|opening)"),
+    ("Dates", "Bid opening", r"(?:बोली|बोलियां|बोलियाँ|बोलियों|निविदा|बिड|bid|tender).{0,32}(?:खोल|खुल|उद्घाटन)"),
+    ("Dates", "Submission starts", r"(?:बोली|निविदा|जमा|प्रस्तुत).{0,28}(?:आरंभ|प्रारंभ|शुरू)"),
+    ("Dates", "Download window", r"डाउनलोड.{0,24}(?:तिथि|दिनांक|तारीख)"),
+    ("Dates", "EMD hard copy deadline", r"^(?=.*(?:ईएमडी|emd|बयाना|धरोहर))(?=.*(?:हार्ड कॉपी|मूल प्रति))(?=.*(?:अंतिम|तिथि|तारीख))"),
+    ("Dates", "Hard copy deadline", r"(?:हार्ड कॉपी|मूल प्रति).{0,32}(?:तिथि|तारीख|अंतिम)"),
+    ("Dates", "Delivery or completion", r"(?:कार्य पूर्ण|कार्य पूरा|आपूर्ति|निष्पादन).{0,26}(?:समय|अवधि|दिन|माह)"),
+    ("Dates", "Submission deadline", r"(?:अंतिम|अन्तिम|आखिरी|समापन|अंत|अन्त) (?:तिथि|तारीख|दिनांक|समय)|(?:जमा|प्रस्तुत|सबमिशन|प्राप्ति|submission).{0,30}(?:तिथि|तारीख|दिनांक|तक|समय सीमा)|(?:निविदा|बोली).{0,36}(?:तक जमा|तक प्रस्तुत|समय सीमा)"),
+    ("Fees", "Performance security", r"निष्पादन.{0,12}(?:सुरक्षा|गारंटी|प्रतिभूति)|प्रदर्शन सुरक्षा"),
+    ("Fees", "Bid security / EMD", r"ई[. ]?एम[. ]?डी|धरोहर|बयाना|बयाने|अग्रिम जमानत|अर्नेस्ट मनी|(?:बोली|निविदा) (?:सुरक्षा|प्रतिभूति)|अमानत राशि"),
+    ("Fees", "Tender fee", r"(?:निविदा|टेंडर|आवेदन|दस्तावेज़?|प्रसंस्करण|बोली|प्रपत्र|tender).{0,12}(?:शुल्क|फीस|fee)"),
+    ("Fees", "Estimated value", r"(?:अनुमानित|प्राक्कलित|आकलित).{0,20}(?:मूल्य|लागत|राशि)"),
+    ("Eligibility", "Turnover requirement", r"टर्न[ -]?ओवर|कारोबार|वार्षिक (?:बिक्री|राजस्व)"),
+    ("Eligibility", "Prior experience", r"अनुभव|समान (?:कार्य|परियोजना)"),
+    ("Eligibility", "Debarment declaration", r"काली सूची|ब्लैकलिस्ट|प्रतिबंधित"),
+    ("Documents", "Tax registration", r"(?:जीएसटी|जी\.एस\.टी|पैन|gst|pan).{0,15}(?:पंजीकरण|प्रमाण|कार्ड|प्रति|नंबर)"),
+    ("Documents", "Authorisation", r"प्राधिकरण पत्र|प्राधिकार पत्र|प्राधिकृति|अधिकृत पत्र|प्राधिकरण प्रमाण"),
+    ("Documents", "Financial documents", r"आयकर रिटर्न|बैलेंस शीट|लेखापरीक्षित"),
+    ("Documents", "Certification", r"प्रमाण[ -]?पत्र|डिजिटल हस्ताक्षर"),
+    ("Documents", "Supporting documents", r"शपथ[ -]?पत्र|स्वघोषणा|(?:आवश्यक|अनिवार्य|निम्नलिखित) दस्तावेज|दस्तावेज़?.{0,20}(?:संलग्न|अपलोड|अनिवार्य)"),
+    ("Eligibility", "Bidder eligibility", r"पात्रता|योग्यता"),
+    ("Other", "Contract change", r"(?:निविदा|बोली|खंड|धारा).{0,26}(?:निरस्त|रद्द|हटा|संशोध)"),
+    ("Other", "Warranty", r"वारंटी|गारंटी अवधि"),
+    ("Other", "Payment terms", r"भुगतान.{0,18}(?:शर्त|अवधि|नियम)"),
+    ("Submission", "Submission instructions", r"अपलोड|जमा कर|प्रस्तुत कर|बंद लिफाफ|सीलबंद|ऑनलाइन माध्यम"),
+    ("Other", "Bid condition", r"अनिवार्य|आवश्यक है"),
+]
+HI_PATTERNS = [(category, title, rx(pattern)) for category, title, pattern in HINDI_RULES]
 TABLE_FIELD = rx(
     r"(?<=\S)\s+(?=(?:bid submission|(?:technical |financial )?bid opening|"
     r"pre[ -]?bid meeting|(?:tender|processing) fee|EMD (?:amount|fee)|"
-    r"clarification (?:start|end)|(?:sale|download) end|published date))"
+    r"clarification (?:start|end)|(?:sale|download) end|published date|"
+    r"निविदा शुल्क|धरोहर राशि|ईएमडी|बयाना राशि|(?:तकनीकी |वित्तीय )?बोली खोल|निविदा खोल))"
 )
 
 
@@ -95,6 +141,19 @@ KEYWORDS = (
 
 
 def classify(text):
+    if DEVANAGARI.search(text):
+        for category, title, pattern in HI_PATTERNS:
+            if pattern.search(text):
+                if category == "Submission" or title == "Bid condition":
+                    # Give precise mixed labels like 'EMD जमा करना' precedence.
+                    break
+                return category, title
+        else:
+            category = None
+        for eng_cat, eng_title, pattern in PATTERNS:
+            if pattern.search(text):
+                return eng_cat, eng_title
+        return (category, title) if category else None
     lower = text.lower()
     if not any(token in lower for token in KEYWORDS):
         return None
@@ -130,7 +189,7 @@ def fragments(page):
         if is_index and index_row.match(raw):
             continue
         line = " ".join(raw.split())
-        for sentence in re.split(r"(?<=;)\s+|(?<=[a-z]\.)\s+(?=[A-Z][a-z]{2,} )", line):
+        for sentence in re.split(r"(?<=[;।])\s+|(?<=[a-z]\.)\s+(?=[A-Z][a-z]{2,} )", line):
             for start in range(0, len(sentence), 700):
                 lines.extend(cells(sentence[start:start+700]))
     i = 0
@@ -156,7 +215,7 @@ def fragments(page):
                 text.endswith((":", "-", "|", ",", " of", " the", " for", " by", " to", " than", " least", " amount"))
                 or bool(re.match(r"^(?:[₹\d]|INR|Rs\.?|at |from |till |until |to |within |before |by |shall |must |is |has |and |or |as |of |per )", line))
                 or bool(re.search(r"(?:\b(?:last|previous|past|minimum|maximum|INR|Rs\.?|Rs)|₹)\s*$", text, re.I))
-                or bool(re.match(r"^(?:extended|revised|changed|rescheduled|unless|except|subject to|if applicable)\b", line, re.I))
+                or bool(re.match(r"^(?:extended|revised|changed|rescheduled|unless|except|subject to|if applicable)\b|^(?:रु|के स्थान पर|यदि |छूट|संशोधित कर|बढ़ाकर)", line, re.I))
             )
             if not continuation or (kind_for(line) and not OLD_NEW.match(line) and not REVIEW.match(line)):
                 break
@@ -171,7 +230,8 @@ def fragments(page):
 
 def date_key(raw):
     """Canonical Indian day-first dates. Preserve the printed time for review."""
-    clean = re.sub(r"(?<=\d)(?:st|nd|rd|th)\b", "", raw, flags=re.I)
+    clean = HI_MONTH.sub(lambda m: str(HINDI_MONTHS[m[0]]), raw.translate(DEVANAGARI_DIGITS))
+    clean = re.sub(r"(?<=\d)(?:st|nd|rd|th)\b", "", clean, flags=re.I)
     parts = re.findall(r"\d+|[a-z]+", clean.casefold())
     day, month, year = parts[:3]
     if len(day) == 4:
@@ -186,12 +246,16 @@ def date_key(raw):
     clock = [int(p) for p in parts[3:] if p.isdigit()]
     if not clock:
         return date.date().isoformat()
+    if len(clock) == 1 and "बजे" in raw:
+        clock.append(0)
     hour, minute, *seconds = clock
     meridiem = re.search(r"([ap])\.?m", raw, re.I)
-    if meridiem:
+    daytime = re.search(r"सुबह|प्रातः?|पूर्वाह्न|दोपहर|अपराह्न|शाम|सायं|सांय", raw)
+    if meridiem or daytime:
         if not 1 <= hour <= 12:
             raise ValueError("Invalid 12-hour time")
-        hour = hour % 12 + (12 if meridiem[1].lower() == "p" else 0)
+        pm = meridiem[1].lower() == "p" if meridiem else daytime[0] in ("दोपहर", "अपराह्न", "शाम", "सायं", "सांय")
+        hour = hour % 12 + (12 if pm else 0)
     return date.replace(hour=hour, minute=minute, second=seconds[0] if seconds else 0).isoformat()
 
 
@@ -200,9 +264,10 @@ def amount_key(raw):
     number = re.search(r"\d+(?:\.\d+)?", raw.replace(",", ""))[0]
     if len(number) > 22:
         raise ValueError("Implausible amount")
-    factor = next((n for unit, n in (("lakh", 100_000), ("crore", 10_000_000), ("million", 1_000_000))
+    factor = next((n for unit, n in (("lakh", 100_000), ("crore", 10_000_000), ("million", 1_000_000),
+                                     ("लाख", 100_000), ("करो", 10_000_000), ("हजार", 1_000), ("हज़ार", 1_000))
                    if unit in raw.lower()), 1)
-    return ("%" if "%" in raw else "amount", Decimal(number) * factor)
+    return ("%" if "%" in raw or "प्रतिशत" in raw else "amount", Decimal(number) * factor)
 
 
 def fact(category, title, text):
@@ -231,7 +296,13 @@ def fact(category, title, text):
     if len(text.split()) < 3 and not MANDATORY.search(text):
         review = True
     if title in ("Bid validity", "Delivery or completion") and len(values) == 1:
-        return values[0], values[0].lower(), review
+        duration = values[0].lower().translate(DEVANAGARI_DIGITS)
+        for unit, english in (("दिन", "days"), ("दिवस", "days"), ("सप्ताह", "weeks"),
+                              ("वर्ष", "years"), ("माह", "months"), ("महीने", "months")):
+            if unit in duration:
+                duration = duration.split(unit, 1)[0] + english
+                break
+        return values[0], duration, review
     return values[0] if len(values) == 1 else "", None, review
 
 
@@ -281,7 +352,8 @@ def analyze(documents: list[dict]) -> dict:
                 matches = prior
                 clause = CLAUSE.search(item["text"])
                 if clause:
-                    matches = [old for old in prior if (m := CLAUSE.search(old[0]["text"])) and m[1] == clause[1]]
+                    matches = [old for old in prior if (m := CLAUSE.search(old[0]["text"]))
+                               and m[1].translate(DEVANAGARI_DIGITS) == clause[1].translate(DEVANAGARI_DIGITS)]
                 if len(candidates) > 1 and key is not None:
                     if any(other[2] != key for other in candidates):
                         item["status"] = "Review"
