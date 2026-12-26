@@ -125,3 +125,25 @@ def test_production_alias_targets_groq(monkeypatch):
     assert semantic.summarize(ITEMS)["mode"] == "ai"
     monkeypatch.setenv("GROQ_API_KEY", "canonical")
     assert semantic._groq_key() == "canonical"
+
+
+def test_missing_model_uses_available_groq_model(monkeypatch):
+    calls = []
+
+    class Opener:
+        def open(self, request, timeout):
+            assert request.full_url.startswith("https://api.groq.com/openai/v1/")
+            if request.full_url.endswith("/models"):
+                return io.BytesIO(b'{"data":[{"id":"openai/gpt-oss-20b","active":true}]}')
+            calls.append(json.loads(request.data)["model"])
+            if len(calls) == 1:
+                raise semantic.HTTPError(request.full_url, 404, "missing", {},
+                                         io.BytesIO(b'{"error":{"code":"model_not_found"}}'))
+            reply = {"choices": [{"message":{"content":json.dumps(response())}}]}
+            return io.BytesIO(json.dumps(reply).encode())
+
+    monkeypatch.delenv("GROQ_MODEL", raising=False)
+    monkeypatch.setenv("GROQ_API_KEY", "placeholder")
+    monkeypatch.setattr(semantic, "build_opener", lambda *_: Opener())
+    assert semantic.summarize(ITEMS)["mode"] == "ai"
+    assert calls == ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]

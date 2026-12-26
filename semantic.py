@@ -4,6 +4,7 @@ import json
 import os
 import re
 from http.client import HTTPException
+from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
@@ -108,12 +109,39 @@ def _groq_key():
 
 
 def _groq(key, rows, language, question):
-    context = {"language": language, "question": question, "findings": list(rows.values())}
+    task = question or (
+        "Prepare a bid review brief from these findings. Summarize the changed deadlines, "
+        "added documents and key requirements actually present. Identify risks and practical "
+        "next steps with citations. Omit missing fields. Answer in " + language + "."
+    )
+    context = {"language": language, "question": task, "findings": list(rows.values())}
     gateway = not _groq_key()
+    model = "google/gemini-2.5-flash-lite" if gateway else os.getenv("GROQ_MODEL") or "openai/gpt-oss-120b"
+    try:
+        return _complete(key, context, gateway, model)
+    except HTTPError as exc:
+        if gateway or exc.code not in (400,404) or os.getenv("GROQ_MODEL"):
+            raise
+        # Only retry a model availability error. Never switch providers.
+        reason = json.loads(exc.read(4096)).get("error",{}).get("code")
+        if reason not in ("model_not_found","model_decommissioned","model_not_available") and exc.code != 404:
+            raise
+        query = Request("https://api.groq.com/openai/v1/models", headers={
+            "Authorization":"Bearer "+key, "User-Agent":"TenderAI/2.0"})
+        with build_opener(_NoRedirect()).open(query,timeout=5) as response:
+            ids={r["id"] for r in json.load(response)["data"] if r.get("active", True)}
+        for candidate in ("llama-3.3-70b-versatile","openai/gpt-oss-20b","qwen/qwen3-32b","llama-3.1-8b-instant"):
+            if candidate in ids:
+                return _complete(key, context, False, candidate)
+        raise
+
+
+def _complete(key, context, gateway, model):
     request = Request(
         "https://ai-gateway.vercel.sh/v1/chat/completions" if gateway else ENDPOINT,
         data=json.dumps({
-            "model": "google/gemini-2.5-flash-lite" if gateway else os.getenv("GROQ_MODEL") or "llama-3.3-70b-versatile",
+            "model": model,
+            **({"reasoning_effort":"low","reasoning_format":"hidden"} if "gpt-oss-" in model else {}),
             "messages": [{"role": "system", "content": SYSTEM},
                          {"role": "user", "content": json.dumps(context, ensure_ascii=False)}],
             "temperature": 0, ("max_tokens" if gateway else "max_completion_tokens"): 1200,
@@ -166,7 +194,7 @@ def summarize(items: list[dict], language: str = "en", question: str = "", oidc:
     if key:
         try:
             raw = _groq(key, rows, "Hindi" if hi else "English", question)
-            if raw.get("unknown") is True:
+            if raw.get("unknown") is True and question:
                 return {**result, "mode": "ai"}
             summary = _check(raw["summary"], rows)
             if hi and not re.search(r"[\u0900-\u0963]", summary["text"]):
