@@ -1,0 +1,15 @@
+.tools/
+.vercel/
+public/
+.env*
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.log
+node_modules/
+*.pdf
+!static/tender.pdf
+!static/amendment.pdf
+static/vendor/
+.vercel

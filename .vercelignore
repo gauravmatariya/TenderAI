@@ -1,0 +1,12 @@
+.tools/
+.venv/
+tests/
+__pycache__/
+.pytest_cache/
+.env*
+*.log
+.git/
+public/
+node_modules/
+README.md
+static/vendor/
